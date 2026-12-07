@@ -131,12 +131,14 @@ func TestCleanToCopy_RemovesSensitiveMetadataAndPreservesOriginal(t *testing.T) 
 func TestGPSOnlyComparisonPreservesOtherMetadataAndOriginal(t *testing.T) {
 	engine := newTestEngine(t)
 	ctx := context.Background()
-	src := newTaggedJPEG(t, engine.Runner, t.TempDir())
+	dir := t.TempDir()
+	src := newTaggedJPEG(t, engine.Runner, dir)
 	original := mustReadBytes(t, src)
 	entry := engine.Scanner.Scan(ctx, "gps", src)
 	req := model.CleanRequest{
 		Profile:          model.ProfileCustom,
 		CustomCategories: []model.Category{model.CategoryGPS},
+		OutputFolder:     filepath.Join(dir, "out"),
 		Suffix:           "_clean",
 	}
 
