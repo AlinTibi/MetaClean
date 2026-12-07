@@ -57,18 +57,24 @@ type MetadataEntry struct {
 // FileEntry is one row in the queue: a file plus everything MetaClean knows
 // about its metadata.
 type FileEntry struct {
-	ID          string          `json:"id"`
-	Path        string          `json:"path"`
-	Name        string          `json:"name"`
-	Ext         string          `json:"ext"`
-	Size        int64           `json:"size"`
-	Status      FileStatus      `json:"status"`
-	Error       string          `json:"error,omitempty"`
-	Writable    bool            `json:"writable"`
-	Metadata    []MetadataEntry `json:"metadata"`
-	Sensitive   []Category      `json:"sensitiveCategories"`
-	CleanedPath string          `json:"cleanedPath,omitempty"`
-	CleanError  string          `json:"cleanError,omitempty"`
+	ID            string          `json:"id"`
+	Path          string          `json:"path"`
+	Name          string          `json:"name"`
+	Ext           string          `json:"ext"`
+	Size          int64           `json:"size"`
+	Status        FileStatus      `json:"status"`
+	Error         string          `json:"error,omitempty"`
+	Writable      bool            `json:"writable"`
+	Metadata      []MetadataEntry `json:"metadata"`
+	Sensitive     []Category      `json:"sensitiveCategories"`
+	CleanedPath   string          `json:"cleanedPath,omitempty"`
+	CleanError    string          `json:"cleanError,omitempty"`
+	GPSComparison *GPSComparison  `json:"gpsComparison,omitempty"`
+}
+
+type GPSComparison struct {
+	Before int `json:"before"`
+	After  int `json:"after"`
 }
 
 // MetadataCount returns how many metadata entries were found.

@@ -189,17 +189,6 @@ function renderInspector(): void {
         inspectorBody.innerHTML = `<div class="inspector-empty">${escapeHtml(file.error || 'Could not read this file.')}</div>`;
         return;
     }
-    if (file.metadata.length === 0) {
-        inspectorBody.innerHTML = '<div class="inspector-empty">No metadata found in the current scan.</div>';
-        if (file.cleanError) {
-            const warning = document.createElement('p');
-            warning.className = 'warning';
-            warning.textContent = file.cleanError;
-            inspectorBody.prepend(warning);
-        }
-        return;
-    }
-
     const query = metadataSearch.value.trim().toLowerCase();
     const groups = new Map<Category, MetadataEntry[]>();
     for (const m of file.metadata) {
@@ -211,6 +200,13 @@ function renderInspector(): void {
     }
 
     inspectorBody.innerHTML = '';
+    if (file.gpsComparison && !file.cleanError) {
+        const { before, after } = file.gpsComparison;
+        const comparison = document.createElement('div');
+        comparison.className = 'meta-group-title';
+        comparison.textContent = `GPS entries detected: ${before} at last scan → ${after} after cleaning.`;
+        inspectorBody.appendChild(comparison);
+    }
     if (file.cleanError) {
         const warning = document.createElement('p');
         warning.className = 'warning';
@@ -218,7 +214,12 @@ function renderInspector(): void {
         inspectorBody.appendChild(warning);
     }
     if (groups.size === 0) {
-        inspectorBody.insertAdjacentHTML('beforeend', '<div class="inspector-empty">No metadata matches your filter.</div>');
+        const empty = document.createElement('div');
+        empty.className = 'inspector-empty';
+        empty.textContent = file.metadata.length === 0
+            ? 'No metadata found in the current scan.'
+            : 'No metadata matches your filter.';
+        inspectorBody.appendChild(empty);
         return;
     }
 
