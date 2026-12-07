@@ -11,19 +11,19 @@ need to install it yourself.
 
 ## Current release and download
 
-[MetaClean v1.0.1](https://github.com/AlinTibi/MetaClean/releases/tag/v1.0.1)
+[MetaClean v1.0.2](https://github.com/AlinTibi/MetaClean/releases/tag/v1.0.2)
 is the current Windows x64 release.
 
-[Download the portable ZIP](https://github.com/AlinTibi/MetaClean/releases/download/v1.0.1/MetaClean-v1.0.1-win-x64.zip),
+[Download the portable ZIP](https://github.com/AlinTibi/MetaClean/releases/download/v1.0.2/MetaClean-v1.0.2-win-x64.zip),
 extract it, and run `MetaClean.exe`. Keep the extracted files together.
 Microsoft Edge WebView2 Runtime is required. Install it separately if missing.
 Keep the bundled `exiftool/` directory beside `MetaClean.exe`.
 
-## v1.0.1 improvements
+## v1.0.2 improvements
 
-This patch refreshes the inspector and exported reports from the actual
-cleaned file, retains partial-failure details, resolves ExifTool independently
-of the working directory, and adds a distinct privacy-shield/eraser icon.
+The inspector compares detected GPS entries from the last scan with the
+verified result after cleaning. You can review any remaining metadata in
+the inspected output.
 See [release notes](RELEASE_NOTES.md).
 
 ## Screenshots
@@ -141,7 +141,7 @@ wails dev
 # Build a production executable (build/bin/MetaClean.exe)
 # then copy tools/exiftool next to it as build/bin/exiftool for a full local run
 wails build -clean -s -webview2 browser
-./scripts/package-release.ps1 -Tag v1.0.1
+./scripts/package-release.ps1 -Tag v1.0.2
 ```
 
 The published release ZIP bundles `MetaClean.exe` together with an
