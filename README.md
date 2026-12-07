@@ -79,6 +79,21 @@ broken file.
   cleaning runs in the background
 - Dark, compact, professional UI
 
+### Verify GPS removal from a photo
+
+1. Add a JPEG and select it to inspect the GPS group.
+2. Choose **Custom**, select only **GPS / Location**, and clean to a copy.
+3. In the inspector, compare the GPS entries detected at the last scan
+   with those detected after cleaning. Check the GPS group if any remain.
+   If the output cannot be verified, inspect the reported error before sharing it.
+
+The comparison only covers metadata detected by MetaClean. It cannot
+identify location clues in the image itself. The test
+`go test -v ./internal/cleaner -run TestGPSOnlyComparison` generates a
+synthetic JPEG and verifies that GPS-only cleaning preserves its artist
+tag and leaves the original bytes intact. Run it with the ExifTool setup
+described below.
+
 ## PDF limitations
 
 ExifTool edits PDF metadata incrementally. Previous metadata may remain in the

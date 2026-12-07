@@ -128,6 +128,38 @@ func TestCleanToCopy_RemovesSensitiveMetadataAndPreservesOriginal(t *testing.T) 
 	}
 }
 
+func TestGPSOnlyComparisonPreservesOtherMetadataAndOriginal(t *testing.T) {
+	engine := newTestEngine(t)
+	ctx := context.Background()
+	src := newTaggedJPEG(t, engine.Runner, t.TempDir())
+	original := mustReadBytes(t, src)
+	entry := engine.Scanner.Scan(ctx, "gps", src)
+	req := model.CleanRequest{
+		Profile:          model.ProfileCustom,
+		CustomCategories: []model.Category{model.CategoryGPS},
+		Suffix:           "_clean",
+	}
+
+	result := engine.CleanBatch(ctx, req, []*model.FileEntry{entry}, nil)[0]
+	if !result.Success {
+		t.Fatal(result.Error)
+	}
+	comparison := result.Inspection.GPSComparison
+	if comparison == nil || comparison.Before == 0 || comparison.After != 0 {
+		t.Fatalf("expected GPS entries before cleaning and none after, got %+v", comparison)
+	}
+	t.Logf("synthetic JPEG: %d GPS entries before cleaning, %d afterward", comparison.Before, comparison.After)
+	if string(mustReadBytes(t, src)) != string(original) {
+		t.Fatal("original JPEG was modified")
+	}
+	for _, entry := range result.Remaining {
+		if entry.Tag == "Artist" && entry.Value == "Jane Doe" {
+			return
+		}
+	}
+	t.Fatal("GPS-only cleaning removed unrelated artist metadata")
+}
+
 func TestCleanToCopy_ErrorOnMissingSourceFile(t *testing.T) {
 	engine := newTestEngine(t)
 	dir := t.TempDir()

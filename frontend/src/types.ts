@@ -40,6 +40,7 @@ export interface FileEntry {
     sensitiveCategories: Category[];
     cleanedPath?: string;
     cleanError?: string;
+    gpsComparison?: { before: number; after: number };
 }
 
 export interface CleanRequest {

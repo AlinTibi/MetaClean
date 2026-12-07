@@ -79,10 +79,29 @@ func (e *Engine) cleanOne(ctx context.Context, req model.CleanRequest, entry *mo
 		return result
 	}
 
+	beforeGPS := countGPS(entry.Metadata)
 	if req.ReplaceOriginal {
-		return e.cleanInPlace(ctx, req, entry, tagArgs, result)
+		result = e.cleanInPlace(ctx, req, entry, tagArgs, result)
+	} else {
+		result = e.cleanToCopy(ctx, req, entry, tagArgs, result)
 	}
-	return e.cleanToCopy(ctx, req, entry, tagArgs, result)
+	if result.Success {
+		afterGPS := countGPS(result.Remaining)
+		if beforeGPS > 0 || afterGPS > 0 {
+			result.Inspection.GPSComparison = &model.GPSComparison{Before: beforeGPS, After: afterGPS}
+		}
+	}
+	return result
+}
+
+func countGPS(metadata []model.MetadataEntry) int {
+	count := 0
+	for _, entry := range metadata {
+		if entry.Category == model.CategoryGPS {
+			count++
+		}
+	}
+	return count
 }
 
 // cleanToCopy is the default, safe path: the original is never opened for
